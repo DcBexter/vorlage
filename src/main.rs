@@ -49,8 +49,6 @@ struct Conf {
 struct App {
     file: PathBuf,
     conf: Conf,
-    /// die Einstellungen ließen sich beim Start nicht lesen
-    unread: bool,
     updater: Updater,
     logo: egui::TextureHandle,
     /// eine Meldung, bis sie jemand schließt
@@ -79,16 +77,20 @@ fn problem_text(problem: &settings::Problem, file: &Path) -> String {
 }
 
 /// Die Meldung, wenn die Einstellungen nicht zu speichern sind.
-fn save_text(error: &std::io::Error, file: &Path, unread: bool) -> String {
-    // genau dann lehnt settings::save ab, sein Text dazu ist englisch
-    if unread && file.try_exists().unwrap_or(true) {
+fn save_text(error: &std::io::Error, file: &Path) -> String {
+    // so lehnt settings::save ab, wenn die Datei beim Start nicht zu lesen war, der Text dazu ist englisch
+    if error.kind() == std::io::ErrorKind::Other {
         return format!(
             "Die Änderung wurde nicht gespeichert, weil sich die Einstellungen beim Start nicht lesen ließen.\n\
             {UNREAD_HELP}\n{}",
             file.display()
         );
     }
-    format!("Die Einstellungen ließen sich nicht speichern.\n{error}")
+    format!(
+        "Die Einstellungen ließen sich nicht speichern. Ist auf dem Laufwerk noch Platz, und sind Ordner und Datei \
+        beschreibbar?\n{}\n{error}",
+        file.display()
+    )
 }
 
 fn save(path: &Path, img: &egui::ColorImage) -> image::ImageResult<()> {
@@ -103,7 +105,6 @@ impl App {
         let mut app = App {
             file: settings::folder("Mein Tool", "mein-tool").unwrap_or_default().join("settings.json"),
             conf: Conf::default(),
-            unread: false,
             updater: Updater::new(PROGRAM),
             logo: ctx.load_texture("logo", logo, egui::TextureOptions::LINEAR),
             note: None,
@@ -119,10 +120,7 @@ impl App {
                     app.updater.start(ctx, &app.conf.update);
                 }
                 // ohne start: Vielleicht ist die Suche nach Updates in der Datei abgeschaltet
-                Err(problem) => {
-                    app.unread = matches!(problem, settings::Problem::Unreadable(_));
-                    app.note = Some(problem_text(&problem, &app.file));
-                }
+                Err(problem) => app.note = Some(problem_text(&problem, &app.file)),
             }
         }
         app
@@ -130,8 +128,7 @@ impl App {
 
     fn store(&mut self) {
         if let Err(e) = settings::save(&self.file, &self.conf) {
-            // die Meldung vom Start bleibt stehen, auch wenn der Updater gleich danach speichert
-            self.note.get_or_insert_with(|| save_text(&e, &self.file, self.unread));
+            self.note = Some(save_text(&e, &self.file));
         }
     }
 
@@ -241,10 +238,15 @@ mod tests {
         let folder = Path::new(env!("CARGO_MANIFEST_DIR"));
         assert!(matches!(settings::load::<Conf>(folder), Err(settings::Problem::Unreadable(_))));
         let refused = settings::save(folder, &Conf::default()).unwrap_err();
-        let text = save_text(&refused, folder, true);
+        let text = save_text(&refused, folder);
         assert!(text.contains(UNREAD_HELP) && !text.contains(&refused.to_string()), "{text}");
-        // gibt es die Datei nicht mehr, wäre gespeichert worden: dann liegt es an etwas anderem
-        assert!(save_text(&refused, Path::new("fehlt.json"), true).contains(&refused.to_string()));
+    }
+
+    #[test]
+    fn a_failed_save_names_the_file_and_the_reason() {
+        let full = std::io::Error::new(std::io::ErrorKind::StorageFull, "voll");
+        let text = save_text(&full, Path::new("settings.json"));
+        assert!(text.contains("settings.json") && text.ends_with("voll"), "{text}");
     }
 
     #[test]
