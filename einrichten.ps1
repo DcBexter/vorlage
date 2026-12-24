@@ -49,6 +49,8 @@ foreach ($pfad in $dateien) {
 }
 # die Einträge in Cargo.lock sind nach Namen sortiert
 cargo update --workspace --quiet
+# je nach Länge des Namens bricht rustfmt Zeilen anders um
+cargo fmt
 Remove-Item $PSCommandPath
 
 Write-Host "Fertig: $Name ($id), Repo DcBexter/$Repo

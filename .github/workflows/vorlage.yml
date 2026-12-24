@@ -1,5 +1,6 @@
-# Macht einrichten.ps1 aus der Vorlage ein Projekt, das baut und in dem nichts mehr „mein-tool“ heißt?
-# Zwei Durchläufe: deutsch, und englisch mit anderem Repo-Namen, beide mit Umlaut und Leerzeichen im Programmnamen.
+# Macht einrichten.ps1 aus der Vorlage ein Projekt, das baut, richtig formatiert ist und in dem nichts mehr „mein-tool“ heißt?
+# Zwei Durchläufe: deutsch mit Umlaut und Leerzeichen im Programmnamen, englisch mit anderem Repo-Namen.
+# Der eine Name ist lang, der andere kurz, weil rustfmt je nach Länge anders umbricht.
 name: Vorlage
 
 on:
@@ -37,13 +38,13 @@ jobs:
         run: |
           git clone --quiet . $env:RUNNER_TEMP/deutsch
           git clone --quiet . $env:RUNNER_TEMP/englisch
-          & $env:RUNNER_TEMP/deutsch/einrichten.ps1 -Name 'Größen Prüfer' -Beschreibung 'Prüft Größen, ohne etwas zu löschen'
-          & $env:RUNNER_TEMP/englisch/einrichten.ps1 -Name 'Größen Prüfer' -Beschreibung 'Prüft Größen' -BeschreibungEnglisch 'Checks sizes' -Repo pruefer-repo -Englisch
+          & $env:RUNNER_TEMP/deutsch/einrichten.ps1 -Name 'Größen und Formate Prüfer' -Beschreibung 'Prüft Größen, ohne etwas zu löschen'
+          & $env:RUNNER_TEMP/englisch/einrichten.ps1 -Name 'Notizen' -Beschreibung 'Sammelt Notizen' -BeschreibungEnglisch 'Collects notes' -Repo notizen-repo -Englisch
       - name: Prüfen
         shell: bash
         run: |
-          grep -q 'Checks sizes' "$RUNNER_TEMP/englisch/README.md"
-          grep -q 'DcBexter/pruefer-repo' "$RUNNER_TEMP/englisch/README.md"
+          grep -q 'Collects notes' "$RUNNER_TEMP/englisch/README.md"
+          grep -q 'DcBexter/notizen-repo' "$RUNNER_TEMP/englisch/README.md"
           for ordner in deutsch englisch; do
             echo "== $ordner"
             cd "$RUNNER_TEMP/$ordner"
@@ -51,5 +52,6 @@ jobs:
               grep -rIEn --exclude-dir=.git 'mein-tool|Mein[ -]Tool|0{8}-0{4}-0{4}-0{4}-0{12}|vorlage:(anfang|ende)' .; then
               echo "::error::Reste aus der Vorlage ($ordner)"; exit 1
             fi
+            cargo fmt --all --check
             cargo check --locked
           done
