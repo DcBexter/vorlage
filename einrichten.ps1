@@ -51,7 +51,7 @@ Remove-Item $PSCommandPath
 
 Write-Host "Fertig: $Name ($id), Repo DcBexter/$Repo
 Noch offen:
-- README und packaging/neuerungen.md: Texte in [eckigen Klammern]
+- README und neuerungen/erste-version.md: Texte in [eckigen Klammern]
 - packaging/logo.png und icon.png, icon.ico, icon.svg austauschen
 - Galerie unten in der README: zwei bis vier Bilder von dem, was am meisten Lust auf das Programm macht
 - Beschreibung (About) auf GitHub eintragen"

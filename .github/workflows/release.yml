@@ -1,13 +1,17 @@
-# Hat die Version in Cargo.toml auf main noch keinen Tag: testen, Pakete bauen, Installation ausprobieren, taggen und
-# als GitHub-Release veröffentlichen.
-# Von Hand gestartet: dasselbe ohne Release, die Pakete hängen als Artefakte am Lauf.
+# Nur auf Zuruf: gh workflow run release.yml -f veroeffentlichen=true
+# Testet, baut Pakete, probiert die Installation aus und veröffentlicht alles, was sich seit der letzten Version auf main
+# gesammelt hat. Die Nummer ergibt sich aus den Titeln der PRs, siehe AGENTS.md.
+# Ohne „veroeffentlichen“: dasselbe ohne Release, die Pakete hängen als Artefakte am Lauf.
 # Die Schritte stehen in DcBexter/rust-bausteine, hier nur, was Mein Tool eigen ist.
 name: Release
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      veroeffentlichen:
+        description: Neue Version veröffentlichen
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -22,25 +26,23 @@ jobs:
     name: Platzhalter
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    outputs:
-      fertig: ${{ steps.suche.outputs.fertig }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - id: suche
+      # nur den Schritt auslassen: Ein übersprungener Job überspringt auch alle, die auf ihn warten
+      - if: inputs.veroeffentlichen
         run: |
           # Texte in [eckigen Klammern], hinter denen kein Link steht, dazu Name und Kennung der Vorlage
-          if grep -nP '\[[^]!]+\](?!\()' README.md packaging/neuerungen.md || grep -rnIiE 'mein[- ]?tool|0{8}-0{4}' Cargo.toml packaging; then
-            echo "::notice::Noch Platzhalter aus der Vorlage, siehe README: keine Veröffentlichung"
-          else
-            echo fertig=true >> "$GITHUB_OUTPUT"
+          if git grep -nP '\[[^]!]+\](?!\()' -- README.md neuerungen || grep -rnIiE 'mein[- ]?tool|0{8}-0{4}' Cargo.toml packaging; then
+            echo "::error::Noch Platzhalter aus der Vorlage, siehe README"; exit 1
           fi
 
   version:
     needs: platzhalter
-    if: needs.platzhalter.outputs.fertig == 'true' || github.event_name == 'workflow_dispatch'
     uses: DcBexter/rust-bausteine/.github/workflows/rust-vorbereiten.yml@f88875b4e1f61b2ee24f424100ada5c7e239b6da # v0.4.3
+    with:
+      veroeffentlichen: ${{ inputs.veroeffentlichen }}
 
   # neben dem Bauen statt davor, mit dem Zwischenspeicher der CI
   test:
@@ -54,6 +56,7 @@ jobs:
     uses: DcBexter/rust-bausteine/.github/workflows/rust-pakete.yml@f88875b4e1f61b2ee24f424100ada5c7e239b6da # v0.4.3
     with:
       name: Mein Tool
+      version: ${{ needs.version.outputs.version }}
       datei: Mein-Tool
       programm: mein-tool
       deb-recommends: mesa-vulkan-drivers, xdg-utils
@@ -66,4 +69,15 @@ jobs:
     uses: DcBexter/rust-bausteine/.github/workflows/rust-release.yml@f88875b4e1f61b2ee24f424100ada5c7e239b6da # v0.4.3
     with:
       name: Mein Tool
+      tag: ${{ needs.version.outputs.tag }}
+
+  # die Texte aus neuerungen kommen nach NEUERUNGEN.md
+  aufraeumen:
+    needs: [version, release]
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    uses: DcBexter/rust-bausteine/.github/workflows/rust-aufraeumen.yml@f88875b4e1f61b2ee24f424100ada5c7e239b6da # v0.4.3
+    with:
       tag: ${{ needs.version.outputs.tag }}

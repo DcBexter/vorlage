@@ -1,7 +1,7 @@
-## Neu in 0.1.0
+## Neu
 
 - [Was kann die erste Version?]
 
-## New in 0.1.0
+## New
 
 - [What can the first version do?]
