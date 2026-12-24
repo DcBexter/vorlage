@@ -23,7 +23,7 @@ Fehler darin werden dort behoben. Neue Versionen bringt Renovate als PR hierher.
 
 ## Prüfungen
 
-- **CI** (`.github/workflows/ci.yml`): Format, Clippy und Tests auf Windows und Linux, bei jedem PR und Push auf `main`.
+- **CI** (`.github/workflows/ci.yml`): Clippy und Tests auf Windows und Linux, das Format nur unter Linux, bei jedem PR und Push auf `main`.
 - **Gemeinsamer Ablauf**: Die Schritte von CI und Release stehen in [rust-bausteine](https://github.com/DcBexter/rust-bausteine/tree/main/ablauf), auch der gemeinsame Teil des Setups. Hier steht nur, was Mein Tool eigen ist, der Rest wird dort geändert.
 - **Renovate** sammelt Updates einmal im Monat. Sicherheitsupdates und neue Versionen der gemeinsamen Teile kommen sofort.
 
