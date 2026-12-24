@@ -24,3 +24,7 @@ opt-level = 3
 [profile.release]
 opt-level = 2
 strip = true
+# Kleinere Datei, dafür dauert der Bau länger.
+# panic bleibt unwind, das braucht der Updater.
+lto = "fat"
+codegen-units = 1
