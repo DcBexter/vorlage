@@ -26,7 +26,7 @@
 </p>
 
 <p align="center"><b>[Ein Satz, was das Programm tut]</b><br>
-Für Windows und Linux, auf Deutsch und Englisch, kostenlos und ohne Anmeldung</p>
+Für Windows und Linux, kostenlos und ohne Anmeldung</p>
 
 <!-- Ein Bildschirmfoto steht hier oben nur, wenn man das Programm sonst nicht versteht. Alle anderen kommen unten unter „Einblicke“, auch die sind freiwillig. -->
 

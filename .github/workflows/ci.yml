@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths-ignore: ['**.md', 'LICENSE']
-  # ohne paths-ignore: main verlangt beide Prüfungen, sonst hinge ein PR nur mit Doku fest
+  # ohne paths-ignore: Verlangt main einmal beide Prüfungen, hinge ein PR nur mit Doku sonst fest
   pull_request:
   workflow_dispatch:
   workflow_call: # von release.yml
