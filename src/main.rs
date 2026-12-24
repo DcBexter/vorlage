@@ -64,10 +64,9 @@ fn save(path: &Path, img: &egui::ColorImage) -> image::ImageResult<()> {
 }
 
 impl App {
-    fn new(ctx: &egui::Context, shot: Option<PathBuf>) -> Self {
+    fn new(ctx: &egui::Context, shot: Option<PathBuf>, icon: &egui::IconData) -> Self {
         look::set_up(ctx, look::Density::Normal);
-        let logo = eframe::icon_data::from_png_bytes(include_bytes!("../packaging/logo.png")).expect("logo.png");
-        let logo = egui::ColorImage::from_rgba_unmultiplied([logo.width as usize, logo.height as usize], &logo.rgba);
+        let logo = egui::ColorImage::from_rgba_unmultiplied([icon.width as usize, icon.height as usize], &icon.rgba);
         let mut app = App {
             file: settings::folder("Mein Tool", "mein-tool").unwrap_or_default().join("settings.json"),
             conf: Conf::default(),
@@ -165,13 +164,15 @@ fn main() -> eframe::Result {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let icon = eframe::icon_data::from_png_bytes(include_bytes!("../packaging/icon.png")).expect("icon.png");
     // Wayland ordnet das Fenster über diese Kennung der Datei mein-tool.desktop zu
-    let viewport =
-        egui::ViewportBuilder::default().with_inner_size([800.0, 520.0]).with_icon(icon).with_app_id("mein-tool");
+    let viewport = egui::ViewportBuilder::default()
+        .with_inner_size([800.0, 520.0])
+        .with_icon(icon.clone())
+        .with_app_id("mein-tool");
     let shot = shot_path(&args);
     eframe::run_native(
         "Mein Tool",
         eframe::NativeOptions { viewport, ..Default::default() },
-        Box::new(|cc| Ok(Box::new(App::new(&cc.egui_ctx, shot)))),
+        Box::new(move |cc| Ok(Box::new(App::new(&cc.egui_ctx, shot, &icon)))),
     )
 }
 
