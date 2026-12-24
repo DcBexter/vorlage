@@ -22,9 +22,19 @@ $id = $datei.ToLowerInvariant()
 if ($id -notmatch '^[a-z][a-z0-9-]*$') { throw "Aus '$Name' lässt sich kein Programmname bilden, erlaubt sind Buchstaben, Ziffern und Leerzeichen" }
 if (!$Repo) { $Repo = $id }
 
-if ($Englisch) { Move-Item README.en.md README.md -Force } else { Remove-Item README.en.md }
-Rename-Item packaging/mein-tool.desktop "$id.desktop"
-Remove-Item .github/workflows/vorlage.yml -ErrorAction Ignore
+# Fehlt etwas, bricht das Skript hier ab, bevor es etwas ändert. ls-files nennt nichts, wenn ein Repo weiter oben den Ordner ignoriert.
+$dateien = git ls-files --cached --others --exclude-standard | Where-Object { (Test-Path $_) -and $_ -notmatch '\.(png|ico)$|^einrichten\.ps1$' }
+if ('Cargo.toml' -notin $dateien) { throw "$PWD ist kein eigenes git-Repo" }
+$null = cargo fmt --version
+# trap gilt im ganzen Skript, $ersetzen gibt es erst kurz vor der ersten Änderung
+trap {
+    if ($ersetzen) {
+        Write-Host "Abgebrochen. Zurücksetzen in ${PWD}, dann noch einmal starten:
+  Remove-Item packaging/$id.desktop -ErrorAction Ignore
+  git restore ."
+    }
+    break
+}
 
 # Paare statt Hashtable: die unterscheidet nicht zwischen mein-tool und Mein-Tool
 $ersetzen = @(
@@ -39,7 +49,6 @@ $ersetzen = @(
     @('[One sentence on what the program does]', $BeschreibungEnglisch)
 )
 # release.yml sucht selbst nach übrigen Platzhaltern und veröffentlicht erst, wenn keine mehr da sind
-$dateien = git ls-files --cached --others --exclude-standard | Where-Object { (Test-Path $_) -and $_ -notmatch '\.(png|ico)$|^einrichten\.ps1$' }
 foreach ($pfad in $dateien) {
     $alt = [IO.File]::ReadAllText("$PWD/$pfad")
     $neu = $alt -replace '(?s)<!-- vorlage:anfang -->.*?<!-- vorlage:ende -->\s*', ''
@@ -47,6 +56,9 @@ foreach ($pfad in $dateien) {
     # Inno Setup erkennt Umlaute im Namen sicher nur mit BOM
     if ($neu -cne $alt) { [IO.File]::WriteAllText("$PWD/$pfad", $neu, [Text.UTF8Encoding]::new($pfad -like '*.iss')) }
 }
+if ($Englisch) { Move-Item README.en.md README.md -Force } else { Remove-Item README.en.md }
+Rename-Item packaging/mein-tool.desktop "$id.desktop"
+Remove-Item .github/workflows/vorlage.yml -ErrorAction Ignore
 # die Einträge in Cargo.lock sind nach Namen sortiert
 cargo update --workspace --quiet
 # je nach Länge des Namens bricht rustfmt Zeilen anders um
