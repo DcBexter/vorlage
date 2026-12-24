@@ -2,7 +2,7 @@
 name = "mein-tool"
 # Platzhalter: Die Nummer vergibt der Ablauf beim Release, siehe AGENTS.md
 version = "0.0.0"
-edition = "2021"
+edition = "2024"
 description = "Short description"
 license = "MIT"
 repository = "https://github.com/DcBexter/mein-tool"
@@ -24,3 +24,7 @@ opt-level = 3
 [profile.release]
 opt-level = 2
 strip = true
+# Kleinere Datei, dafür dauert der Bau länger.
+# panic bleibt unwind, das braucht der Updater.
+lto = "fat"
+codegen-units = 1

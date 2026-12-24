@@ -2,7 +2,7 @@
 //! Mein Tool. `--screenshot bild.png` speichert ein Bild des Fensters und beendet das Programm, das braucht release.yml.
 //! Aussehen, Einstellungen und Updates kommen aus https://github.com/DcBexter/rust-bausteine.
 use eframe::egui;
-use rust_bausteine::update::{Event, Program, Updater, TEXTS};
+use rust_bausteine::update::{Event, Program, TEXTS, Updater};
 use rust_bausteine::{look, settings, update};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
@@ -58,16 +58,50 @@ struct App {
     started: Instant,
 }
 
-fn save(path: &Path, img: &egui::ColorImage) -> image::ImageResult<()> {
+const UNREAD_HELP: &str = "Meist hilft es, andere Programme zu schließen oder die Rechte der Datei zu prüfen \
+    und das Programm dann neu zu starten.";
+
+/// Die Meldung, wenn die Einstellungen nicht zu laden sind.
+fn problem_text(problem: &settings::Problem, file: &Path) -> String {
+    match problem {
+        settings::Problem::Damaged { kept } => format!(
+            "Die Einstellungen waren beschädigt. Sie liegen jetzt in {}, das Programm beginnt mit neuen.",
+            kept.display()
+        ),
+        settings::Problem::Unreadable(error) => format!(
+            "Die Einstellungen ließen sich nicht lesen. Die Datei bleibt unverändert, und Änderungen werden erst wieder \
+            gespeichert, wenn sie sich beim Start lesen lässt.\n{UNREAD_HELP}\n{}\n{error}",
+            file.display()
+        ),
+    }
+}
+
+/// Die Meldung, wenn die Einstellungen nicht zu speichern sind.
+fn save_text(error: &std::io::Error, file: &Path) -> String {
+    // so lehnt settings::save ab, wenn die Datei beim Start nicht zu lesen war, der Text dazu ist englisch
+    if error.kind() == std::io::ErrorKind::Other {
+        return format!(
+            "Die Änderung wurde nicht gespeichert, weil sich die Einstellungen beim Start nicht lesen ließen.\n\
+            {UNREAD_HELP}\n{}",
+            file.display()
+        );
+    }
+    format!(
+        "Die Einstellungen ließen sich nicht speichern. Ist auf dem Laufwerk noch Platz, und sind Ordner und Datei \
+        beschreibbar?\n{}\n{error}",
+        file.display()
+    )
+}
+
+fn save_image(path: &Path, img: &egui::ColorImage) -> image::ImageResult<()> {
     let [w, h] = img.resolution();
     image::save_buffer(path, img.as_raw(), w as u32, h as u32, image::ExtendedColorType::Rgba8)
 }
 
 impl App {
-    fn new(ctx: &egui::Context, shot: Option<PathBuf>) -> Self {
+    fn new(ctx: &egui::Context, shot: Option<PathBuf>, icon: &egui::IconData) -> Self {
         look::set_up(ctx, look::Density::Normal);
-        let logo = eframe::icon_data::from_png_bytes(include_bytes!("../packaging/logo.png")).expect("logo.png");
-        let logo = egui::ColorImage::from_rgba_unmultiplied([logo.width as usize, logo.height as usize], &logo.rgba);
+        let logo = egui::ColorImage::from_rgba_unmultiplied([icon.width as usize, icon.height as usize], &icon.rgba);
         let mut app = App {
             file: settings::folder("Mein Tool", "mein-tool").unwrap_or_default().join("settings.json"),
             conf: Conf::default(),
@@ -81,17 +115,20 @@ impl App {
         // das Bild für release.yml sieht immer gleich aus
         if app.shot.is_none() {
             match settings::load(&app.file) {
-                Ok(found) => app.conf = found.unwrap_or_default(),
-                Err(problem) => app.note = Some(format!("Die Einstellungen ließen sich nicht laden.\n{problem}")),
+                Ok(found) => {
+                    app.conf = found.unwrap_or_default();
+                    app.updater.start(ctx, &app.conf.update);
+                }
+                // ohne start: Vielleicht ist die Suche nach Updates in der Datei abgeschaltet
+                Err(problem) => app.note = Some(problem_text(&problem, &app.file)),
             }
-            app.updater.start(ctx, &app.conf.update);
         }
         app
     }
 
     fn store(&mut self) {
         if let Err(e) = settings::save(&self.file, &self.conf) {
-            self.note = Some(format!("Die Einstellungen ließen sich nicht speichern.\n{e}"));
+            self.note = Some(save_text(&e, &self.file));
         }
     }
 
@@ -101,7 +138,10 @@ impl App {
                 ui.label(note);
                 look::buttons(ui, |ui| look::main_button(ui, "OK").clicked())
             });
-            if answer.inner || answer.should_close() {
+            // verbraucht, sonst schließt Enter auch das Über-Fenster dahinter
+            let enter = answer.is_top_modal
+                && ctx.input_mut(|input| input.consume_key(egui::Modifiers::NONE, egui::Key::Enter));
+            if answer.inner || enter || answer.should_close() {
                 self.note = None;
             }
         }
@@ -122,7 +162,7 @@ impl App {
         if self.frames == 30 {
             let path = path.clone();
             ctx.request_screenshot(move |img: std::sync::Arc<egui::ColorImage>| {
-                std::process::exit(if save(&path, &img).is_ok() { 0 } else { 1 });
+                std::process::exit(if save_image(&path, &img).is_ok() { 0 } else { 1 });
             });
         }
         if self.started.elapsed() > Duration::from_secs(40) {
@@ -142,6 +182,8 @@ impl eframe::App for App {
                 ui.menu_button("Hilfe", |ui| {
                     if ui.button("Über Mein Tool").clicked() {
                         self.updater.open_about();
+                        // mit der Tastatur bleibt das Menü sonst offen
+                        ui.close();
                     }
                 });
                 self.updater.button(ui, &self.conf.update);
@@ -165,19 +207,47 @@ fn main() -> eframe::Result {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let icon = eframe::icon_data::from_png_bytes(include_bytes!("../packaging/icon.png")).expect("icon.png");
     // Wayland ordnet das Fenster über diese Kennung der Datei mein-tool.desktop zu
-    let viewport =
-        egui::ViewportBuilder::default().with_inner_size([800.0, 520.0]).with_icon(icon).with_app_id("mein-tool");
+    let viewport = egui::ViewportBuilder::default()
+        // so hoch, dass die Knöpfe im Über-Fenster auch bei langem Namen und langer Beschreibung zu sehen sind
+        .with_inner_size([800.0, 600.0])
+        .with_min_inner_size([480.0, 360.0])
+        .with_icon(icon.clone())
+        .with_app_id("mein-tool");
     let shot = shot_path(&args);
     eframe::run_native(
         "Mein Tool",
         eframe::NativeOptions { viewport, ..Default::default() },
-        Box::new(|cc| Ok(Box::new(App::new(&cc.egui_ctx, shot)))),
+        Box::new(move |cc| Ok(Box::new(App::new(&cc.egui_ctx, shot, &icon)))),
     )
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_damaged_file_is_named() {
+        let text = problem_text(&settings::Problem::Damaged { kept: "settings.damaged.json".into() }, Path::new(""));
+        assert!(text.starts_with("Die Einstellungen waren beschädigt"), "{text}");
+        assert!(text.contains("settings.damaged.json"), "{text}");
+    }
+
+    /// Ein Ordner lässt sich auf keinem System als Datei lesen.
+    #[test]
+    fn a_refused_save_is_explained() {
+        let folder = Path::new(env!("CARGO_MANIFEST_DIR"));
+        assert!(matches!(settings::load::<Conf>(folder), Err(settings::Problem::Unreadable(_))));
+        let refused = settings::save(folder, &Conf::default()).unwrap_err();
+        let text = save_text(&refused, folder);
+        assert!(text.contains(UNREAD_HELP) && !text.contains(&refused.to_string()), "{text}");
+    }
+
+    #[test]
+    fn a_failed_save_names_the_file_and_the_reason() {
+        let full = std::io::Error::new(std::io::ErrorKind::StorageFull, "voll");
+        let text = save_text(&full, Path::new("settings.json"));
+        assert!(text.contains("settings.json") && text.ends_with("voll"), "{text}");
+    }
 
     #[test]
     fn screenshot_path() {
