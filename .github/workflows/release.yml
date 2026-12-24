@@ -40,7 +40,7 @@ jobs:
   version:
     needs: platzhalter
     if: needs.platzhalter.outputs.fertig == 'true' || github.event_name == 'workflow_dispatch'
-    uses: DcBexter/rust-bausteine/.github/workflows/rust-vorbereiten.yml@853164017140712b98b598e9562d750f2de6f358
+    uses: DcBexter/rust-bausteine/.github/workflows/rust-vorbereiten.yml@21d785c2b3d96f4b89257c66343b893584480d46 # v0.4.1
 
   # neben dem Bauen statt davor, mit dem Zwischenspeicher der CI
   test:
@@ -51,7 +51,7 @@ jobs:
   pakete:
     needs: version
     if: needs.version.outputs.bauen == 'true'
-    uses: DcBexter/rust-bausteine/.github/workflows/rust-pakete.yml@853164017140712b98b598e9562d750f2de6f358
+    uses: DcBexter/rust-bausteine/.github/workflows/rust-pakete.yml@21d785c2b3d96f4b89257c66343b893584480d46 # v0.4.1
     with:
       name: Mein Tool
       datei: Mein-Tool
@@ -63,7 +63,7 @@ jobs:
     needs: [version, test, pakete]
     permissions:
       contents: write
-    uses: DcBexter/rust-bausteine/.github/workflows/rust-release.yml@853164017140712b98b598e9562d750f2de6f358
+    uses: DcBexter/rust-bausteine/.github/workflows/rust-release.yml@21d785c2b3d96f4b89257c66343b893584480d46 # v0.4.1
     with:
       name: Mein Tool
       tag: ${{ needs.version.outputs.tag }}
