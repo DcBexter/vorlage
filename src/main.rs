@@ -208,8 +208,8 @@ fn main() -> eframe::Result {
     let icon = eframe::icon_data::from_png_bytes(include_bytes!("../packaging/icon.png")).expect("icon.png");
     // Wayland ordnet das Fenster über diese Kennung der Datei mein-tool.desktop zu
     let viewport = egui::ViewportBuilder::default()
-        // so hoch, dass die Knöpfe im Über-Fenster auch unter einer längeren Beschreibung zu sehen sind
-        .with_inner_size([800.0, 560.0])
+        // so hoch, dass die Knöpfe im Über-Fenster auch bei langem Namen und langer Beschreibung zu sehen sind
+        .with_inner_size([800.0, 600.0])
         .with_min_inner_size([480.0, 360.0])
         .with_icon(icon.clone())
         .with_app_id("mein-tool");
