@@ -1,4 +1,4 @@
-#requires -Version 7
+#requires -Version 7.4
 <#
 Macht aus der Vorlage ein eigenes Projekt: setzt Namen, Beschreibung und Kennung überall ein und löscht sich danach.
   pwsh einrichten.ps1 -Name "Foto Sortierer" -Beschreibung "Sortiert Fotos nach Datum" -BeschreibungEnglisch "Sorts photos by date"
@@ -13,6 +13,8 @@ param(
     [switch]$Englisch
 )
 $ErrorActionPreference = 'Stop'
+# git oder cargo schlägt fehl: dann bricht das Skript ab, statt sich selbst zu löschen (erst ab PowerShell 7.4)
+$PSNativeCommandUseErrorActionPreference = $true
 Set-Location $PSScriptRoot
 
 $datei = $Name.Replace('ä', 'ae').Replace('ö', 'oe').Replace('ü', 'ue').Replace('Ä', 'Ae').Replace('Ö', 'Oe').Replace('Ü', 'Ue').Replace('ß', 'ss').Replace(' ', '-')
@@ -22,6 +24,7 @@ if (!$Repo) { $Repo = $id }
 
 if ($Englisch) { Move-Item README.en.md README.md -Force } else { Remove-Item README.en.md }
 Rename-Item packaging/mein-tool.desktop "$id.desktop"
+Remove-Item .github/workflows/vorlage.yml -ErrorAction Ignore
 
 # Paare statt Hashtable: die unterscheidet nicht zwischen mein-tool und Mein-Tool
 $ersetzen = @(
@@ -46,7 +49,6 @@ foreach ($pfad in $dateien) {
 }
 # die Einträge in Cargo.lock sind nach Namen sortiert
 cargo update --workspace --quiet
-if ($LASTEXITCODE) { throw 'Cargo.lock ließ sich nicht aktualisieren' }
 Remove-Item $PSCommandPath
 
 Write-Host "Fertig: $Name ($id), Repo DcBexter/$Repo
