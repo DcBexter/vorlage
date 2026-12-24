@@ -12,7 +12,7 @@
 <p align="center"><b>[One sentence on what the program does]</b><br>
 For Windows and Linux, free, no sign-up</p>
 
-<!-- A screenshot goes up here only if people would not understand the program without it. All other pictures: gallery below. -->
+<!-- A screenshot goes up here only if people would not understand the program without it. All others go under “A closer look” below, and those are optional too. -->
 
 [One or two sentences: who is it for, what makes it special?]
 
@@ -37,14 +37,12 @@ For Windows and Linux, free, no sign-up</p>
 
 ## A closer look
 
+<!-- Optional: only pictures that make people want the program, four at most. Otherwise delete this section. -->
+
 <table>
 <tr>
 <td width="50%" align="center"><img src="packaging/bildschirm.png" alt="[What the picture shows, picture 1]"><br><b>[Feature 1]</b><br>[What people get out of it]</td>
 <td width="50%" align="center"><img src="packaging/bildschirm.png" alt="[What the picture shows, picture 2]"><br><b>[Feature 2]</b><br>[What people get out of it]</td>
-</tr>
-<tr>
-<td width="50%" align="center"><img src="packaging/bildschirm.png" alt="[What the picture shows, picture 3]"><br><b>[Feature 3]</b><br>[What people get out of it]</td>
-<td width="50%" align="center"><img src="packaging/bildschirm.png" alt="[What the picture shows, picture 4]"><br><b>[Feature 4]</b><br>[What people get out of it]</td>
 </tr>
 </table>
 

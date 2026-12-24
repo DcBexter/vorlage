@@ -29,6 +29,12 @@ Fehler darin werden dort behoben. Neue Versionen bringt Renovate als PR hierher.
 
 ## Release
 
-`version` in `Cargo.toml` erhöhen, `cargo check` ausführen (aktualisiert `Cargo.lock`), die Neuerungen in `packaging/neuerungen.md` unter „## Neu in X.Y.Z“ und „## New in X.Y.Z“ beschreiben und per PR nach `main` bringen. **Mit dem Merge geht die Version hinaus**, der Tag entsteht dabei von selbst.
+Änderungen sammeln sich auf `main`. Ein Release entsteht nur auf Zuruf, dabei vergibt der Ablauf die Nummer und den Tag:
 
-`release.yml` testet, baut, installiert und entfernt jedes Paket und veröffentlicht. Von Hand gestartet macht der Workflow dasselbe ohne Veröffentlichung: `gh workflow run release.yml --ref <Branch>`.
+```
+gh workflow run release.yml -f veroeffentlichen=true
+```
+
+Was in einen PR gehört, steht in [AGENTS.md](AGENTS.md) und gilt für alle, nicht nur für Agenten. Nach dem Release wandern die Texte aus `neuerungen` nach `NEUERUNGEN.md`.
+
+`release.yml` testet, baut, installiert und entfernt jedes Paket und veröffentlicht. Ohne `veroeffentlichen` macht der Workflow dasselbe zur Probe: `gh workflow run release.yml --ref <Branch>`.
