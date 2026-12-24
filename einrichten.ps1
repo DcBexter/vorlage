@@ -1,7 +1,7 @@
 #requires -Version 7
 <#
 Macht aus der Vorlage ein eigenes Projekt: setzt Namen, Beschreibung und Kennung überall ein und löscht sich danach.
-  pwsh einrichten.ps1 -Name "Foto Sortierer" -Beschreibung "Sortiert Fotos nach Datum"
+  pwsh einrichten.ps1 -Name "Foto Sortierer" -Beschreibung "Sortiert Fotos nach Datum" -BeschreibungEnglisch "Sorts photos by date"
 -Repo      Name des Repos auf GitHub, wenn er vom Programmnamen abweicht (sonst: foto-sortierer)
 -Englisch  nimmt die englische README
 #>

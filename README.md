@@ -3,14 +3,15 @@
 > **Das ist die Vorlage für neue Programme.** Sie baut mit Rust und egui ein Fenster und daraus Installer für Windows und Linux.
 >
 > 1. Neues Repo anlegen: `gh repo create foto-sortierer --public --clone --template DcBexter/vorlage`
-> 2. Im neuen Ordner: `pwsh einrichten.ps1 -Name "Foto Sortierer" -Beschreibung "Sortiert Fotos nach Datum"`, für eine englische README mit `-Englisch`
+> 2. Im neuen Ordner: `pwsh einrichten.ps1 -Name "Foto Sortierer" -Beschreibung "Sortiert Fotos nach Datum" -BeschreibungEnglisch "Sorts photos by date"`, für eine englische README mit `-Englisch`
 > 3. Texte in [eckigen Klammern] ausfüllen, Banner, Bildschirmfoto und Symbol in `packaging` austauschen
 > 4. Einmal pro Repo die Sicherheitsprüfung einschalten: `gh api -X PATCH repos/DcBexter/foto-sortierer/code-scanning/default-setup -f state=configured`
 > 5. Erste Version veröffentlichen: `git tag v0.1.0` und `git push origin v0.1.0`
 >
-> Danach steht das Programm am nächsten Morgen in der [Programmübersicht](https://dcbexter.github.io). Was dafür nötig ist: [Checkliste](https://github.com/DcBexter/DcBexter.github.io#readme). Für Projekte ohne Rust taugen nur die README und der Ordner `packaging`.
+> Danach steht das Programm innerhalb einer Stunde in der [Programmübersicht](https://dcbexter.github.io). Was dafür nötig ist: [Checkliste](https://github.com/DcBexter/DcBexter.github.io#readme). Für Projekte ohne Rust taugen nur die README und der Ordner `packaging`.
 <!-- vorlage:ende -->
 
+<!-- en: Short description -->
 <h1 align="center"><img src="packaging/logo.png" alt="Mein Tool" width="800"></h1>
 
 <p align="center">
