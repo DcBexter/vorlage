@@ -1,21 +1,120 @@
 #![windows_subsystem = "windows"]
 //! Mein Tool. `--screenshot bild.png` speichert ein Bild des Fensters und beendet das Programm, das braucht release.yml.
+//! Aussehen, Einstellungen und Updates kommen aus https://github.com/DcBexter/rust-bausteine.
 use eframe::egui;
+use rust_bausteine::update::{Event, Program, Updater, TEXTS};
+use rust_bausteine::{look, settings, update};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
+const ABOUT: &str = "Short description";
+
+/// Die Dateinamen nie ändern: Veröffentlichte Versionen suchen genau danach.
+const PROGRAM: Program = Program {
+    name: "Mein Tool",
+    about: ABOUT,
+    repo: env!("CARGO_PKG_REPOSITORY"),
+    version: env!("CARGO_PKG_VERSION"),
+    licence: include_str!("../LICENSE"),
+    exe: "Mein-Tool.exe",
+    tar_gz: "Mein-Tool-Linux-x86_64.tar.gz",
+    deb: "Mein-Tool-Linux-amd64.deb",
+    rpm: "Mein-Tool-Linux-x86_64.rpm",
+    licences: "LIZENZEN.txt",
+    in_archive: "bin/mein-tool",
+    packaged: "/usr/bin/mein-tool",
+    companions: &[],
+    start_args: &[],
+    terminal: false,
+    special: || None,
+    translate: german,
+};
+
+/// Die deutsche Fassung der Texte aus dem Update-Fenster.
+fn german(english: &'static str) -> &'static str {
+    if english == ABOUT {
+        return "Kurze Beschreibung";
+    }
+    TEXTS.iter().find(|text| text.0 == english).map_or(english, |text| text.1)
+}
+
+/// Was das Programm behält. Eigene Felder kommen dazu, ältere Dateien lassen sich trotzdem laden.
+#[derive(Default, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
+struct Conf {
+    #[serde(flatten)]
+    update: update::Settings,
+}
+
 struct App {
+    file: PathBuf,
+    conf: Conf,
+    updater: Updater,
+    logo: egui::TextureHandle,
+    /// eine Meldung, bis sie jemand schließt
+    note: Option<String>,
     shot: Option<PathBuf>,
     frames: u32,
     started: Instant,
 }
 
 fn save(path: &Path, img: &egui::ColorImage) -> image::ImageResult<()> {
-    let [w, h] = img.size;
+    let [w, h] = img.resolution();
     image::save_buffer(path, img.as_raw(), w as u32, h as u32, image::ExtendedColorType::Rgba8)
 }
 
 impl App {
+    fn new(ctx: &egui::Context, shot: Option<PathBuf>) -> Self {
+        look::set_up(ctx, look::Density::Normal);
+        let logo = eframe::icon_data::from_png_bytes(include_bytes!("../packaging/logo.png")).expect("logo.png");
+        let logo = egui::ColorImage::from_rgba_unmultiplied([logo.width as usize, logo.height as usize], &logo.rgba);
+        let mut app = App {
+            file: settings::folder("Mein Tool", "mein-tool").unwrap_or_default().join("settings.json"),
+            conf: Conf::default(),
+            updater: Updater::new(PROGRAM),
+            logo: ctx.load_texture("logo", logo, egui::TextureOptions::LINEAR),
+            note: None,
+            shot,
+            frames: 0,
+            started: Instant::now(),
+        };
+        // das Bild für release.yml sieht immer gleich aus
+        if app.shot.is_none() {
+            match settings::load(&app.file) {
+                Ok(found) => app.conf = found.unwrap_or_default(),
+                Err(problem) => app.note = Some(format!("Die Einstellungen ließen sich nicht laden.\n{problem}")),
+            }
+            app.updater.start(ctx, &app.conf.update);
+        }
+        app
+    }
+
+    fn store(&mut self) {
+        if let Err(e) = settings::save(&self.file, &self.conf) {
+            self.note = Some(format!("Die Einstellungen ließen sich nicht speichern.\n{e}"));
+        }
+    }
+
+    fn windows(&mut self, ctx: &egui::Context) {
+        if let Some(note) = &self.note {
+            let answer = look::dialog(ctx, "Einstellungen", 420.0, |ui| {
+                ui.label(note);
+                look::buttons(ui, |ui| look::main_button(ui, "OK").clicked())
+            });
+            if answer.inner || answer.should_close() {
+                self.note = None;
+            }
+        }
+        match self.updater.show(ctx, self.logo.id(), &mut self.conf.update) {
+            Some(Event::Save) => self.store(),
+            Some(Event::Install(version)) => {
+                self.store();
+                self.updater.install(ctx, version);
+            }
+            None => {}
+        }
+    }
+
     fn screenshot(&mut self, ctx: &egui::Context) {
         let Some(path) = &self.shot else { return };
         self.frames += 1;
@@ -36,11 +135,23 @@ impl App {
 
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
-        self.screenshot(&ui.ctx().clone());
+        let ctx = ui.ctx().clone();
+        self.screenshot(&ctx);
+        egui::Panel::top("menu").show(ui, |ui| {
+            look::menu_bar(ui, |ui| {
+                ui.menu_button("Hilfe", |ui| {
+                    if ui.button("Über Mein Tool").clicked() {
+                        self.updater.open_about();
+                    }
+                });
+                self.updater.button(ui, &self.conf.update);
+            })
+        });
         egui::CentralPanel::default().show(ui, |ui| {
             ui.heading("Mein Tool");
             ui.label("Hier entsteht das Programm.");
         });
+        self.windows(&ctx);
     }
 }
 
@@ -56,11 +167,11 @@ fn main() -> eframe::Result {
     // Wayland ordnet das Fenster über diese Kennung der Datei mein-tool.desktop zu
     let viewport =
         egui::ViewportBuilder::default().with_inner_size([800.0, 520.0]).with_icon(icon).with_app_id("mein-tool");
-    let app = App { shot: shot_path(&args), frames: 0, started: Instant::now() };
+    let shot = shot_path(&args);
     eframe::run_native(
         "Mein Tool",
         eframe::NativeOptions { viewport, ..Default::default() },
-        Box::new(|_| Ok(Box::new(app))),
+        Box::new(|cc| Ok(Box::new(App::new(&cc.egui_ctx, shot)))),
     )
 }
 
@@ -74,5 +185,11 @@ mod tests {
         assert_eq!(shot_path(&args(&["--screenshot", "a.png"])), Some("a.png".into()));
         assert_eq!(shot_path(&args(&["--screenshot"])), None);
         assert_eq!(shot_path(&args(&[])), None);
+    }
+
+    /// Abstände und Farben kommen aus rust-bausteine.
+    #[test]
+    fn looks_like_the_others() {
+        look::check::sources(concat!(env!("CARGO_MANIFEST_DIR"), "/src"));
     }
 }

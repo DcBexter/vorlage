@@ -12,7 +12,7 @@
 <p align="center"><b>[One sentence on what the program does]</b><br>
 For Windows and Linux, free, no sign-up</p>
 
-<p align="center"><img src="packaging/bildschirm.png" alt="[What the picture shows]" width="800"></p>
+<!-- A screenshot goes up here only if people would not understand the program without it. All other pictures: gallery below. -->
 
 [One or two sentences: who is it for, what makes it special?]
 
@@ -31,9 +31,22 @@ For Windows and Linux, free, no sign-up</p>
 
 ## Good to know
 
-- **Updates:** [How do people hear about new versions, how do they get back to an earlier one?]
-- **Privacy:** [What stays on the computer, when does the program go online, where can that be switched off?]
-- **Remove:** [How to uninstall it, where are the settings stored?]
+- **Updates:** The program tells you about new versions and installs them with a click. Earlier ones are available under **Hilfe → Über Mein Tool**.
+- **Privacy:** At the start the program asks GitHub for a new version, at most every six hours. You can switch that off under **Hilfe → Über Mein Tool**. [What stays on the computer, when else does the program go online?]
+- **Remove:** On Windows under **Settings → Apps**, on Linux with the package manager. The settings stay in `%APPDATA%\Mein Tool`, on Linux in `~/.config/mein-tool`.
+
+## A closer look
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="packaging/bildschirm.png" alt="[What the picture shows, picture 1]"><br><b>[Feature 1]</b><br>[What people get out of it]</td>
+<td width="50%" align="center"><img src="packaging/bildschirm.png" alt="[What the picture shows, picture 2]"><br><b>[Feature 2]</b><br>[What people get out of it]</td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="packaging/bildschirm.png" alt="[What the picture shows, picture 3]"><br><b>[Feature 3]</b><br>[What people get out of it]</td>
+<td width="50%" align="center"><img src="packaging/bildschirm.png" alt="[What the picture shows, picture 4]"><br><b>[Feature 4]</b><br>[What people get out of it]</td>
+</tr>
+</table>
 
 ---
 
