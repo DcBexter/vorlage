@@ -58,6 +58,19 @@ struct App {
     started: Instant,
 }
 
+/// Die Meldung, wenn die Einstellungen nicht zu laden sind.
+fn problem_text(problem: &settings::Problem) -> String {
+    match problem {
+        settings::Problem::Damaged { kept } => format!(
+            "Die Einstellungen waren beschädigt. Sie liegen jetzt in {}, das Programm beginnt mit neuen.",
+            kept.display()
+        ),
+        settings::Problem::Unreadable(error) => {
+            format!("Die Einstellungen ließen sich nicht lesen. Die Datei bleibt unverändert.\n{error}")
+        }
+    }
+}
+
 fn save(path: &Path, img: &egui::ColorImage) -> image::ImageResult<()> {
     let [w, h] = img.resolution();
     image::save_buffer(path, img.as_raw(), w as u32, h as u32, image::ExtendedColorType::Rgba8)
@@ -81,7 +94,7 @@ impl App {
         if app.shot.is_none() {
             match settings::load(&app.file) {
                 Ok(found) => app.conf = found.unwrap_or_default(),
-                Err(problem) => app.note = Some(format!("Die Einstellungen ließen sich nicht laden.\n{problem}")),
+                Err(problem) => app.note = Some(problem_text(&problem)),
             }
             app.updater.start(ctx, &app.conf.update);
         }
@@ -179,6 +192,13 @@ fn main() -> eframe::Result {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_damaged_file_is_named() {
+        let text = problem_text(&settings::Problem::Damaged { kept: "settings.damaged.json".into() });
+        assert!(text.starts_with("Die Einstellungen waren beschädigt"), "{text}");
+        assert!(text.contains("settings.damaged.json"), "{text}");
+    }
 
     #[test]
     fn screenshot_path() {
