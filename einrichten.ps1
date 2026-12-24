@@ -35,7 +35,7 @@ $ersetzen = @(
     @('[Ein Satz, was das Programm tut]', $Beschreibung),
     @('[One sentence on what the program does]', $BeschreibungEnglisch)
 )
-# release.yml sucht selbst nach übrigen Platzhaltern
+# release.yml sucht selbst nach übrigen Platzhaltern und veröffentlicht erst, wenn keine mehr da sind
 $dateien = git ls-files --cached --others --exclude-standard | Where-Object { (Test-Path $_) -and $_ -notmatch '\.(png|ico)$|^einrichten\.ps1$' }
 foreach ($pfad in $dateien) {
     $alt = [IO.File]::ReadAllText("$PWD/$pfad")
@@ -51,6 +51,6 @@ Remove-Item $PSCommandPath
 
 Write-Host "Fertig: $Name ($id), Repo DcBexter/$Repo
 Noch offen:
-- README: Texte in [eckigen Klammern]
+- README und packaging/neuerungen.md: Texte in [eckigen Klammern]
 - packaging/logo.png, bildschirm.png und icon.png, icon.ico, icon.svg austauschen
 - Beschreibung (About) auf GitHub eintragen"
