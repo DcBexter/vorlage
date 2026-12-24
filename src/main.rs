@@ -185,6 +185,8 @@ impl eframe::App for App {
                 ui.menu_button("Hilfe", |ui| {
                     if ui.button("Über Mein Tool").clicked() {
                         self.updater.open_about();
+                        // mit der Tastatur bleibt das Menü sonst offen
+                        ui.close();
                     }
                 });
                 self.updater.button(ui, &self.conf.update);
