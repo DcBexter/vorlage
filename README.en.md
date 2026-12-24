@@ -1,3 +1,4 @@
+<!-- de: Kurze Beschreibung -->
 <h1 align="center"><img src="packaging/logo.png" alt="Mein Tool" width="800"></h1>
 
 <p align="center">
