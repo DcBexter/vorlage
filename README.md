@@ -4,9 +4,9 @@
 >
 > 1. Neues Repo anlegen: `gh repo create foto-sortierer --public --clone --template DcBexter/vorlage`
 > 2. Im neuen Ordner: `pwsh einrichten.ps1 -Name "Foto Sortierer" -Beschreibung "Sortiert Fotos nach Datum" -BeschreibungEnglisch "Sorts photos by date"`, für eine englische README mit `-Englisch`
-> 3. Texte in [eckigen Klammern] ausfüllen, Banner, Bildschirmfoto und Symbol in `packaging` austauschen
+> 3. Texte in [eckigen Klammern] ausfüllen, auch in `packaging/neuerungen.md`, Banner, Bildschirmfoto und Symbol in `packaging` austauschen
 > 4. Einmal pro Repo die Sicherheitsprüfung einschalten: `gh api -X PATCH repos/DcBexter/foto-sortierer/code-scanning/default-setup -f state=configured`
-> 5. Erste Version veröffentlichen: `git tag v0.1.0` und `git push origin v0.1.0`
+> 5. Nach `main` pushen: Sind alle Platzhalter ausgefüllt, geht die erste Version von selbst hinaus. Das gilt danach für jede neue `version` in `Cargo.toml`.
 >
 > Danach steht das Programm innerhalb einer Stunde in der [Programmübersicht](https://dcbexter.github.io). Was dafür nötig ist: [Checkliste](https://github.com/DcBexter/DcBexter.github.io#readme). Für Projekte ohne Rust taugen nur die README und der Ordner `packaging`.
 <!-- vorlage:ende -->
