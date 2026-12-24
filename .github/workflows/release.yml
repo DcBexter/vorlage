@@ -83,8 +83,9 @@ jobs:
           # ohne --screenshot: der Runner zeichnet dafür zu wenige Bilder in 40 s
           $app = Start-Process "$dir\Mein Tool.exe" -PassThru
           $null = $app.Handle # sonst bleibt ExitCode leer
-          for ($i = 0; $i -lt 60 -and !$app.HasExited -and $app.MainWindowHandle -eq 0; $i++) { Start-Sleep 1; $app.Refresh() }
-          if ($app.HasExited -or $app.MainWindowHandle -eq 0) { throw "Kein Fenster, Exit: $($app.ExitCode)" }
+          # auf den Titel warten: vor dem eigentlichen Fenster gibt es schon ein leeres Hilfsfenster
+          for ($i = 0; $i -lt 60 -and !$app.HasExited -and $app.MainWindowTitle -ne 'Mein Tool'; $i++) { Start-Sleep 1; $app.Refresh() }
+          if ($app.HasExited -or $app.MainWindowTitle -ne 'Mein Tool') { throw "Kein Fenster: '$($app.MainWindowTitle)', Exit: $($app.ExitCode)" }
           Start-Sleep 15
           Add-Type -AssemblyName System.Drawing, System.Windows.Forms
           $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
