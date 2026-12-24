@@ -2,7 +2,7 @@
 //! Mein Tool. `--screenshot bild.png` speichert ein Bild des Fensters und beendet das Programm, das braucht release.yml.
 //! Aussehen, Einstellungen und Updates kommen aus https://github.com/DcBexter/rust-bausteine.
 use eframe::egui;
-use rust_bausteine::update::{Event, Program, Updater, TEXTS};
+use rust_bausteine::update::{Event, Program, TEXTS, Updater};
 use rust_bausteine::{look, settings, update};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};

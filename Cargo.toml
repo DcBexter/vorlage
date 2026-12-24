@@ -2,7 +2,7 @@
 name = "mein-tool"
 # Platzhalter: Die Nummer vergibt der Ablauf beim Release, siehe AGENTS.md
 version = "0.0.0"
-edition = "2021"
+edition = "2024"
 description = "Short description"
 license = "MIT"
 repository = "https://github.com/DcBexter/mein-tool"
