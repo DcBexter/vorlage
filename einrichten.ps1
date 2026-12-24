@@ -6,9 +6,9 @@ Macht aus der Vorlage ein eigenes Projekt: setzt Namen, Beschreibung und Kennung
 -Englisch  nimmt die englische README
 #>
 param(
-    [Parameter(Mandatory)][ValidatePattern('^\p{L}[\p{L}0-9 -]*$')][string]$Name,
-    [Parameter(Mandatory)][ValidatePattern('^[^"`$\\\r\n]+$')][string]$Beschreibung,
-    [ValidatePattern('^[^"`$\\\r\n]+$')][string]$BeschreibungEnglisch = $Beschreibung,
+    [Parameter(Mandatory)][ValidatePattern('^\p{L}[\p{L}0-9 -]*$', ErrorMessage = "'{0}' geht nicht: Der Name beginnt mit einem Buchstaben, danach sind Buchstaben, Ziffern, Leerzeichen und Bindestriche erlaubt")][string]$Name,
+    [Parameter(Mandatory)][ValidatePattern('^[^"`$\\\r\n]+$', ErrorMessage = 'Die Beschreibung steht in einer Zeile, ohne " ` $ und \')][string]$Beschreibung,
+    [ValidatePattern('^[^"`$\\\r\n]+$', ErrorMessage = 'Die Beschreibung steht in einer Zeile, ohne " ` $ und \')][string]$BeschreibungEnglisch = $Beschreibung,
     [ValidatePattern('^[A-Za-z0-9._-]*$')][string]$Repo,
     [switch]$Englisch
 )
@@ -21,10 +21,13 @@ $datei = $Name.Replace('ä', 'ae').Replace('ö', 'oe').Replace('ü', 'ue').Repla
 $id = $datei.ToLowerInvariant()
 if ($id -notmatch '^[a-z][a-z0-9-]*$') { throw "Aus '$Name' lässt sich kein Programmname bilden, erlaubt sind Buchstaben, Ziffern und Leerzeichen" }
 if (!$Repo) { $Repo = $id }
+# release.yml hält so etwas für einen übrigen Platzhalter, und das Ersetzen unten träfe den neuen Namen noch einmal
+if ("$id $Repo" -match 'mein-?tool') { throw "'Mein Tool' ist der Platzhalter der Vorlage und darf in -Name und -Repo nicht vorkommen" }
 
-# Fehlt etwas, bricht das Skript hier ab, bevor es etwas ändert. ls-files nennt nichts, wenn ein Repo weiter oben den Ordner ignoriert.
+# Fehlt etwas, bricht das Skript hier ab, bevor es etwas ändert. show-prefix ist nur im obersten Ordner eines Repos leer.
+try { $unterordner = git rev-parse --show-prefix } catch [Management.Automation.NativeCommandExitException] { $unterordner = '?' }
+if ($unterordner) { throw "$PWD ist kein eigenes git-Repo" }
 $dateien = git ls-files --cached --others --exclude-standard | Where-Object { (Test-Path $_) -and $_ -notmatch '\.(png|ico)$|^einrichten\.ps1$' }
-if ('Cargo.toml' -notin $dateien) { throw "$PWD ist kein eigenes git-Repo" }
 $null = cargo fmt --version
 # trap gilt im ganzen Skript, $ersetzen gibt es erst kurz vor der ersten Änderung
 trap {
