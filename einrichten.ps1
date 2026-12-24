@@ -74,4 +74,6 @@ Noch offen:
 - README und neuerungen/erste-version.md: Texte in [eckigen Klammern]
 - packaging/logo.png und icon.png, icon.ico, icon.svg austauschen
 - Bilder unten in der README sind freiwillig: nur solche, die Lust auf das Programm machen, sonst den Abschnitt löschen
-- Beschreibung (About) auf GitHub eintragen"
+- Beschreibung (About) auf GitHub eintragen
+- Sicherheitsprüfung einschalten: gh api -X PATCH repos/DcBexter/$Repo/code-scanning/default-setup -f state=configured
+- nach main pushen und die erste Version veröffentlichen: gh workflow run release.yml -f veroeffentlichen=true"
