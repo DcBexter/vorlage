@@ -138,7 +138,10 @@ impl App {
                 ui.label(note);
                 look::buttons(ui, |ui| look::main_button(ui, "OK").clicked())
             });
-            if answer.inner || answer.should_close() {
+            // verbraucht, sonst schließt Enter auch das Über-Fenster dahinter
+            let enter = answer.is_top_modal
+                && ctx.input_mut(|input| input.consume_key(egui::Modifiers::NONE, egui::Key::Enter));
+            if answer.inner || enter || answer.should_close() {
                 self.note = None;
             }
         }
