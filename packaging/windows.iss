@@ -5,5 +5,6 @@
 #define Name "Mein Tool"
 #define Datei "Mein-Tool"
 #define Programm "mein-tool"
+#define Repo "mein-tool"
 
 #include "..\.gemeinsam\installer\basis.iss"

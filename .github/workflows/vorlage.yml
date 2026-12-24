@@ -45,6 +45,7 @@ jobs:
         run: |
           grep -q 'Collects notes' "$RUNNER_TEMP/englisch/README.md"
           grep -q 'DcBexter/notizen-repo' "$RUNNER_TEMP/englisch/README.md"
+          grep -q '#define Repo "notizen-repo"' "$RUNNER_TEMP/englisch/packaging/windows.iss"
           for ordner in deutsch englisch; do
             echo "== $ordner"
             cd "$RUNNER_TEMP/$ordner"

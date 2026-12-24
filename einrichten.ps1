@@ -39,6 +39,7 @@ trap {
 # Paare statt Hashtable: die unterscheidet nicht zwischen mein-tool und Mein-Tool
 $ersetzen = @(
     @('DcBexter/mein-tool', "DcBexter/$Repo"),
+    @('#define Repo "mein-tool"', "#define Repo `"$Repo`""),
     @('Mein-Tool', $datei),
     @('Mein Tool', $Name),
     @('mein-tool', $id),
