@@ -6,10 +6,10 @@ Macht aus der Vorlage ein eigenes Projekt: setzt Namen, Beschreibung und Kennung
 -Englisch  nimmt die englische README
 #>
 param(
-    [Parameter(Mandatory)][ValidatePattern('^\p{L}[\p{L}0-9 -]*$', ErrorMessage = "'{0}' geht nicht: Der Name beginnt mit einem Buchstaben, danach sind Buchstaben, Ziffern, Leerzeichen und Bindestriche erlaubt")][string]$Name,
+    [Parameter(Mandatory)][ValidatePattern('^\p{L}([\p{L}0-9 -]*[\p{L}0-9])?$', ErrorMessage = "'{0}' geht nicht: Der Name beginnt mit einem Buchstaben, danach sind Buchstaben, Ziffern, Leerzeichen und Bindestriche erlaubt, am Ende nur Buchstaben und Ziffern")][string]$Name,
     [Parameter(Mandatory)][ValidatePattern('^[^"`$\\\r\n]+$', ErrorMessage = 'Die Beschreibung steht in einer Zeile, ohne " ` $ und \')][string]$Beschreibung,
     [ValidatePattern('^[^"`$\\\r\n]+$', ErrorMessage = 'Die Beschreibung steht in einer Zeile, ohne " ` $ und \')][string]$BeschreibungEnglisch = $Beschreibung,
-    [ValidatePattern('^[A-Za-z0-9._-]*$')][string]$Repo,
+    [ValidatePattern('^[A-Za-z0-9._-]*$', ErrorMessage = "'{0}' geht nicht: Hier steht nur der Name des Repos, ohne DcBexter/ und ohne Leerzeichen. Erlaubt sind A-Z, a-z, 0-9, Punkt, Unterstrich und Bindestrich")][string]$Repo,
     [switch]$Englisch
 )
 $ErrorActionPreference = 'Stop'
@@ -22,7 +22,7 @@ $id = $datei.ToLowerInvariant()
 if ($id -notmatch '^[a-z][a-z0-9-]*$') { throw "Aus '$Name' lässt sich kein Programmname bilden, erlaubt sind Buchstaben, Ziffern und Leerzeichen" }
 if (!$Repo) { $Repo = $id }
 # release.yml hält so etwas für einen übrigen Platzhalter, und das Ersetzen unten träfe den neuen Namen noch einmal
-if ("$id $Repo" -match 'mein-?tool') { throw "'Mein Tool' ist der Platzhalter der Vorlage und darf in -Name und -Repo nicht vorkommen" }
+if ($id, $Repo, $Beschreibung, $BeschreibungEnglisch -match 'mein[- ]?tool') { throw "'Mein Tool' ist der Platzhalter der Vorlage und darf in Name, Repo und Beschreibung nicht vorkommen" }
 
 # Fehlt etwas, bricht das Skript hier ab, bevor es etwas ändert. show-prefix ist nur im obersten Ordner eines Repos leer.
 try { $unterordner = git rev-parse --show-prefix } catch [Management.Automation.NativeCommandExitException] { $unterordner = '?' }
