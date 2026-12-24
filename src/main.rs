@@ -93,7 +93,7 @@ fn save_text(error: &std::io::Error, file: &Path) -> String {
     )
 }
 
-fn save(path: &Path, img: &egui::ColorImage) -> image::ImageResult<()> {
+fn save_image(path: &Path, img: &egui::ColorImage) -> image::ImageResult<()> {
     let [w, h] = img.resolution();
     image::save_buffer(path, img.as_raw(), w as u32, h as u32, image::ExtendedColorType::Rgba8)
 }
@@ -162,7 +162,7 @@ impl App {
         if self.frames == 30 {
             let path = path.clone();
             ctx.request_screenshot(move |img: std::sync::Arc<egui::ColorImage>| {
-                std::process::exit(if save(&path, &img).is_ok() { 0 } else { 1 });
+                std::process::exit(if save_image(&path, &img).is_ok() { 0 } else { 1 });
             });
         }
         if self.started.elapsed() > Duration::from_secs(40) {
