@@ -218,7 +218,7 @@ fn main() -> eframe::Result {
         Some(Box::new(move |cc| Ok(Box::new(App::new(&cc.egui_ctx, shot, &icon)))));
     let mut open = |renderer| {
         let options = eframe::NativeOptions { viewport: viewport.clone(), renderer, ..Default::default() };
-        eframe::run_native("Mein Tool", options, Box::new(|cc| app.take().ok_or("nur einmal geöffnet")?(cc)))
+        eframe::run_native(PROGRAM.name, options, Box::new(|cc| app.take().ok_or("nur einmal geöffnet")?(cc)))
     };
     let run = open(eframe::Renderer::Glow);
     // Ohne Grafiktreiber kann Windows nur OpenGL 1.1, aber DirectX 12 in Software.
@@ -233,7 +233,7 @@ fn main() -> eframe::Result {
         // ohne Konsole bliebe der Fehler sonst unsichtbar
         rfd::MessageDialog::new()
             .set_level(rfd::MessageLevel::Error)
-            .set_title("Mein Tool startet nicht")
+            .set_title(format!("{} startet nicht", PROGRAM.name))
             .set_description(e.to_string())
             .show();
     }
