@@ -1,0 +1,22 @@
+[package]
+name = "mein-tool"
+version = "0.1.0"
+edition = "2021"
+description = "Short description"
+license = "MIT"
+repository = "https://github.com/DcBexter/mein-tool"
+
+[dependencies]
+eframe = "0.37"
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = { version = "0.1", default-features = false }
+
+# Bibliotheken auch zum Testen optimieren
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+opt-level = 2
+strip = true

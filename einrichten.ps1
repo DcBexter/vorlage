@@ -1,0 +1,56 @@
+#requires -Version 7
+<#
+Macht aus der Vorlage ein eigenes Projekt: setzt Namen, Beschreibung und Kennung überall ein und löscht sich danach.
+  pwsh einrichten.ps1 -Name "Foto Sortierer" -Beschreibung "Sortiert Fotos nach Datum"
+-Repo      Name des Repos auf GitHub, wenn er vom Programmnamen abweicht (sonst: foto-sortierer)
+-Englisch  nimmt die englische README
+#>
+param(
+    [Parameter(Mandatory)][ValidatePattern('^\p{L}[\p{L}0-9 -]*$')][string]$Name,
+    [Parameter(Mandatory)][ValidatePattern('^[^"`$\\\r\n]+$')][string]$Beschreibung,
+    [ValidatePattern('^[^"`$\\\r\n]+$')][string]$BeschreibungEnglisch = $Beschreibung,
+    [ValidatePattern('^[A-Za-z0-9._-]*$')][string]$Repo,
+    [switch]$Englisch
+)
+$ErrorActionPreference = 'Stop'
+Set-Location $PSScriptRoot
+
+$datei = $Name.Replace('ä', 'ae').Replace('ö', 'oe').Replace('ü', 'ue').Replace('Ä', 'Ae').Replace('Ö', 'Oe').Replace('Ü', 'Ue').Replace('ß', 'ss').Replace(' ', '-')
+$id = $datei.ToLowerInvariant()
+if ($id -notmatch '^[a-z][a-z0-9-]*$') { throw "Aus '$Name' lässt sich kein Programmname bilden, erlaubt sind Buchstaben, Ziffern und Leerzeichen" }
+if (!$Repo) { $Repo = $id }
+
+if ($Englisch) { Move-Item README.en.md README.md -Force } else { Remove-Item README.en.md }
+Rename-Item packaging/mein-tool.desktop "$id.desktop"
+
+# Paare statt Hashtable: die unterscheidet nicht zwischen mein-tool und Mein-Tool
+$ersetzen = @(
+    @('DcBexter/mein-tool', "DcBexter/$Repo"),
+    @('Mein-Tool', $datei),
+    @('Mein Tool', $Name),
+    @('mein-tool', $id),
+    @('00000000-0000-0000-0000-000000000000', ([guid]::NewGuid().ToString().ToUpper())),
+    @('Short description', $BeschreibungEnglisch),
+    @('Kurze Beschreibung', $Beschreibung),
+    @('[Ein Satz, was das Programm tut]', $Beschreibung),
+    @('[One sentence on what the program does]', $BeschreibungEnglisch)
+)
+# release.yml sucht selbst nach übrigen Platzhaltern
+$dateien = git ls-files --cached --others --exclude-standard | Where-Object { (Test-Path $_) -and $_ -notmatch '\.(png|ico)$|^einrichten\.ps1$' }
+foreach ($pfad in $dateien) {
+    $alt = [IO.File]::ReadAllText("$PWD/$pfad")
+    $neu = $alt -replace '(?s)<!-- vorlage:anfang -->.*?<!-- vorlage:ende -->\s*', ''
+    foreach ($paar in $ersetzen) { $neu = $neu.Replace($paar[0], $paar[1]) }
+    # Inno Setup erkennt Umlaute im Namen sicher nur mit BOM
+    if ($neu -cne $alt) { [IO.File]::WriteAllText("$PWD/$pfad", $neu, [Text.UTF8Encoding]::new($pfad -like '*.iss')) }
+}
+# die Einträge in Cargo.lock sind nach Namen sortiert
+cargo update --workspace --quiet
+if ($LASTEXITCODE) { throw 'Cargo.lock ließ sich nicht aktualisieren' }
+Remove-Item $PSCommandPath
+
+Write-Host "Fertig: $Name ($id), Repo DcBexter/$Repo
+Noch offen:
+- README: Texte in [eckigen Klammern]
+- packaging/logo.png, bildschirm.png und icon.png, icon.ico, icon.svg austauschen
+- Beschreibung (About) auf GitHub eintragen"
