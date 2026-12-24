@@ -114,13 +114,16 @@ impl App {
         // das Bild für release.yml sieht immer gleich aus
         if app.shot.is_none() {
             match settings::load(&app.file) {
-                Ok(found) => app.conf = found.unwrap_or_default(),
+                Ok(found) => {
+                    app.conf = found.unwrap_or_default();
+                    app.updater.start(ctx, &app.conf.update);
+                }
+                // ohne start: Vielleicht ist die Suche nach Updates in der Datei abgeschaltet
                 Err(problem) => {
                     app.unread = matches!(problem, settings::Problem::Unreadable(_));
                     app.note = Some(problem_text(&problem, &app.file));
                 }
             }
-            app.updater.start(ctx, &app.conf.update);
         }
         app
     }
