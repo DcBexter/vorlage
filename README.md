@@ -4,11 +4,14 @@
 >
 > 1. Neues Repo anlegen: `gh repo create foto-sortierer --public --clone --template DcBexter/vorlage`
 > 2. Im neuen Ordner: `pwsh einrichten.ps1 -Name "Foto Sortierer" -Beschreibung "Sortiert Fotos nach Datum" -BeschreibungEnglisch "Sorts photos by date"`, für eine englische README mit `-Englisch`
-> 3. Texte in [eckigen Klammern] ausfüllen, auch in `packaging/neuerungen.md`, Banner, Bildschirmfoto und Symbol in `packaging` austauschen
-> 4. Einmal pro Repo die Sicherheitsprüfung einschalten: `gh api -X PATCH repos/DcBexter/foto-sortierer/code-scanning/default-setup -f state=configured`
-> 5. Nach `main` pushen: Sind alle Platzhalter ausgefüllt, geht die erste Version von selbst hinaus. Das gilt danach für jede neue `version` in `Cargo.toml`.
+> 3. Texte in [eckigen Klammern] ausfüllen, auch in `packaging/neuerungen.md`, Banner und Symbol in `packaging` austauschen
+> 4. Galerie unten in der README füllen: zwei bis vier Bilder von dem, was am meisten Lust auf das Programm macht, jedes mit einem Satz zum Nutzen. Das erste erscheint auch in der Programmübersicht. Ganz oben steht ein Bildschirmfoto nur, wenn man das Programm sonst nicht versteht.
+> 5. Einmal pro Repo die Sicherheitsprüfung einschalten: `gh api -X PATCH repos/DcBexter/foto-sortierer/code-scanning/default-setup -f state=configured`
+> 6. Nach `main` pushen: Sind alle Platzhalter ausgefüllt, geht die erste Version von selbst hinaus. Das gilt danach für jede neue `version` in `Cargo.toml`.
 >
 > Danach steht das Programm innerhalb einer Stunde in der [Programmübersicht](https://dcbexter.github.io). Was dafür nötig ist: [Checkliste](https://github.com/DcBexter/DcBexter.github.io#readme). Für Projekte ohne Rust taugen nur die README und der Ordner `packaging`.
+>
+> Aussehen, Einstellungen, Updates, Setup und Release kommen aus [rust-bausteine](https://github.com/DcBexter/rust-bausteine#bausteine), für alle Programme gleich, und sind hier schon eingebaut. Was mehrere Programme brauchen, gehört dorthin und nicht in das einzelne Programm.
 <!-- vorlage:ende -->
 
 <!-- en: Short description -->
@@ -25,7 +28,7 @@
 <p align="center"><b>[Ein Satz, was das Programm tut]</b><br>
 Für Windows und Linux, auf Deutsch und Englisch, kostenlos und ohne Anmeldung</p>
 
-<p align="center"><img src="packaging/bildschirm.png" alt="[Was auf dem Bild zu sehen ist]" width="800"></p>
+<!-- Ein Bildschirmfoto steht hier oben nur, wenn man das Programm sonst nicht versteht. Alle anderen Bilder: Galerie unten. -->
 
 [Ein bis zwei Sätze: Für wen ist das Programm, was macht es besonders?]
 
@@ -44,9 +47,22 @@ Für Windows und Linux, auf Deutsch und Englisch, kostenlos und ohne Anmeldung</
 
 ## Gut zu wissen
 
-- **Updates:** [Wie erfährt man von neuen Versionen, wie kommt man zu einer früheren zurück?]
-- **Datenschutz:** [Was bleibt auf dem Computer, wann geht das Programm ins Internet, wo lässt sich das abschalten?]
-- **Entfernen:** [Wie wird man das Programm los, wo liegen die Einstellungen?]
+- **Updates:** Das Programm meldet neue Versionen und installiert sie auf Klick. Unter **Hilfe → Über Mein Tool** lassen sich auch frühere wählen.
+- **Datenschutz:** Beim Start fragt das Programm höchstens alle sechs Stunden bei GitHub nach einer neuen Version. Das lässt sich unter **Hilfe → Über Mein Tool** abschalten. [Was bleibt auf dem Computer, wann geht das Programm sonst ins Internet?]
+- **Entfernen:** Unter Windows über **Einstellungen → Apps**, unter Linux über die Paketverwaltung. Die Einstellungen bleiben in `%APPDATA%\Mein Tool`, unter Linux in `~/.config/mein-tool`.
+
+## Einblicke
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="packaging/bildschirm.png" alt="[Was zu sehen ist, Bild 1]"><br><b>[Funktion 1]</b><br>[Was man davon hat]</td>
+<td width="50%" align="center"><img src="packaging/bildschirm.png" alt="[Was zu sehen ist, Bild 2]"><br><b>[Funktion 2]</b><br>[Was man davon hat]</td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="packaging/bildschirm.png" alt="[Was zu sehen ist, Bild 3]"><br><b>[Funktion 3]</b><br>[Was man davon hat]</td>
+<td width="50%" align="center"><img src="packaging/bildschirm.png" alt="[Was zu sehen ist, Bild 4]"><br><b>[Funktion 4]</b><br>[Was man davon hat]</td>
+</tr>
+</table>
 
 ---
 

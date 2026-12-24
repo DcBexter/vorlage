@@ -11,6 +11,16 @@ cargo clippy --all-targets -- -D warnings
 
 Für Bilder der Oberfläche: `mein-tool --screenshot bild.png`.
 
+## Gemeinsame Bausteine
+
+Vieles kommt aus [rust-bausteine](https://github.com/DcBexter/rust-bausteine) und ist in allen Programmen gleich:
+
+- **`look`:** [Farben, Schriften, Abstände und Knöpfe](https://github.com/DcBexter/rust-bausteine/tree/main/crates/egui-look). Ein Test meldet Farben und Abstände, die nicht von dort kommen.
+- **`settings`:** [Einstellungen sicher laden und speichern](https://github.com/DcBexter/rust-bausteine/tree/main/crates/app-settings)
+- **`update`:** [Updates, Zurückrollen und Über-Fenster](https://github.com/DcBexter/rust-bausteine/tree/main/crates/egui-app-update)
+
+Fehler darin werden dort behoben. Neue Versionen bringt Renovate als PR hierher.
+
 ## Prüfungen
 
 - **CI** (`.github/workflows/ci.yml`): Format, Clippy und Tests auf Windows und Linux, bei jedem PR und Push auf `main`.

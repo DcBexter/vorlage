@@ -7,8 +7,11 @@ license = "MIT"
 repository = "https://github.com/DcBexter/mein-tool"
 
 [dependencies]
-eframe = "0.37"
+eframe = "0.38.1"
 image = { version = "0.25", default-features = false, features = ["png"] }
+# Aussehen, Einstellungen und Updates, für alle Programme gleich
+rust-bausteine = { git = "https://github.com/DcBexter/rust-bausteine", tag = "v0.4.3", features = ["look", "settings", "update"] }
+serde = { version = "1", features = ["derive"] }
 
 [target.'cfg(windows)'.build-dependencies]
 winresource = { version = "0.1", default-features = false }
