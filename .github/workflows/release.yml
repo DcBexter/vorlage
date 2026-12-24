@@ -57,7 +57,7 @@ jobs:
       version: ${{ needs.version.outputs.version }}
       datei: Mein-Tool
       programm: mein-tool
-      deb-recommends: mesa-vulkan-drivers, xdg-utils
+      deb-recommends: xdg-utils
       rpm-recommends: xdg-utils
 
   release:
