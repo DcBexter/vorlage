@@ -49,6 +49,8 @@ struct Conf {
 struct App {
     file: PathBuf,
     conf: Conf,
+    /// die Einstellungen ließen sich beim Start nicht lesen
+    unread: bool,
     updater: Updater,
     logo: egui::TextureHandle,
     /// eine Meldung, bis sie jemand schließt
@@ -58,17 +60,35 @@ struct App {
     started: Instant,
 }
 
+const UNREAD_HELP: &str = "Meist hilft es, andere Programme zu schließen oder die Rechte der Datei zu prüfen \
+    und das Programm dann neu zu starten.";
+
 /// Die Meldung, wenn die Einstellungen nicht zu laden sind.
-fn problem_text(problem: &settings::Problem) -> String {
+fn problem_text(problem: &settings::Problem, file: &Path) -> String {
     match problem {
         settings::Problem::Damaged { kept } => format!(
             "Die Einstellungen waren beschädigt. Sie liegen jetzt in {}, das Programm beginnt mit neuen.",
             kept.display()
         ),
-        settings::Problem::Unreadable(error) => {
-            format!("Die Einstellungen ließen sich nicht lesen. Die Datei bleibt unverändert.\n{error}")
-        }
+        settings::Problem::Unreadable(error) => format!(
+            "Die Einstellungen ließen sich nicht lesen. Die Datei bleibt unverändert, und Änderungen werden erst wieder \
+            gespeichert, wenn sie sich beim Start lesen lässt.\n{UNREAD_HELP}\n{}\n{error}",
+            file.display()
+        ),
     }
+}
+
+/// Die Meldung, wenn die Einstellungen nicht zu speichern sind.
+fn save_text(error: &std::io::Error, file: &Path, unread: bool) -> String {
+    // genau dann lehnt settings::save ab, sein Text dazu ist englisch
+    if unread && file.try_exists().unwrap_or(true) {
+        return format!(
+            "Die Änderung wurde nicht gespeichert, weil sich die Einstellungen beim Start nicht lesen ließen.\n\
+            {UNREAD_HELP}\n{}",
+            file.display()
+        );
+    }
+    format!("Die Einstellungen ließen sich nicht speichern.\n{error}")
 }
 
 fn save(path: &Path, img: &egui::ColorImage) -> image::ImageResult<()> {
@@ -83,6 +103,7 @@ impl App {
         let mut app = App {
             file: settings::folder("Mein Tool", "mein-tool").unwrap_or_default().join("settings.json"),
             conf: Conf::default(),
+            unread: false,
             updater: Updater::new(PROGRAM),
             logo: ctx.load_texture("logo", logo, egui::TextureOptions::LINEAR),
             note: None,
@@ -94,7 +115,10 @@ impl App {
         if app.shot.is_none() {
             match settings::load(&app.file) {
                 Ok(found) => app.conf = found.unwrap_or_default(),
-                Err(problem) => app.note = Some(problem_text(&problem)),
+                Err(problem) => {
+                    app.unread = matches!(problem, settings::Problem::Unreadable(_));
+                    app.note = Some(problem_text(&problem, &app.file));
+                }
             }
             app.updater.start(ctx, &app.conf.update);
         }
@@ -103,7 +127,8 @@ impl App {
 
     fn store(&mut self) {
         if let Err(e) = settings::save(&self.file, &self.conf) {
-            self.note = Some(format!("Die Einstellungen ließen sich nicht speichern.\n{e}"));
+            // die Meldung vom Start bleibt stehen, auch wenn der Updater gleich danach speichert
+            self.note.get_or_insert_with(|| save_text(&e, &self.file, self.unread));
         }
     }
 
@@ -197,9 +222,21 @@ mod tests {
 
     #[test]
     fn a_damaged_file_is_named() {
-        let text = problem_text(&settings::Problem::Damaged { kept: "settings.damaged.json".into() });
+        let text = problem_text(&settings::Problem::Damaged { kept: "settings.damaged.json".into() }, Path::new(""));
         assert!(text.starts_with("Die Einstellungen waren beschädigt"), "{text}");
         assert!(text.contains("settings.damaged.json"), "{text}");
+    }
+
+    /// Ein Ordner lässt sich auf keinem System als Datei lesen.
+    #[test]
+    fn a_refused_save_is_explained() {
+        let folder = Path::new(env!("CARGO_MANIFEST_DIR"));
+        assert!(matches!(settings::load::<Conf>(folder), Err(settings::Problem::Unreadable(_))));
+        let refused = settings::save(folder, &Conf::default()).unwrap_err();
+        let text = save_text(&refused, folder, true);
+        assert!(text.contains(UNREAD_HELP) && !text.contains(&refused.to_string()), "{text}");
+        // gibt es die Datei nicht mehr, wäre gespeichert worden: dann liegt es an etwas anderem
+        assert!(save_text(&refused, Path::new("fehlt.json"), true).contains(&refused.to_string()));
     }
 
     #[test]
