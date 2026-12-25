@@ -180,6 +180,10 @@ impl eframe::App for App {
         egui::Panel::top("menu").show(ui, |ui| {
             look::menu_bar(ui, |ui| {
                 look::menu_button(ui, "Hilfe", |ui| {
+                    if ui.button("Was ist neu?").clicked() {
+                        self.updater.whats_new(ui.ctx());
+                        ui.close();
+                    }
                     if ui.button("Über Mein Tool").clicked() {
                         self.updater.open_about();
                         // mit der Tastatur bleibt das Menü sonst offen
