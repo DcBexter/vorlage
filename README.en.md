@@ -21,7 +21,7 @@ For Windows and Linux, free, no sign-up</p>
 - **Windows 10/11:** download [Mein-Tool-Setup.exe](../../releases/latest/download/Mein-Tool-Setup.exe), start it and click **Install**. The program is then on the desktop and in the Start menu. If Windows warns you first: “More info” → “Run anyway”.
 - **Windows without installing:** download [Mein-Tool.exe](../../releases/latest/download/Mein-Tool.exe) and start it.
 - **Ubuntu 22.04 or newer, Debian 12 or newer:** download [Mein-Tool-Linux-amd64.deb](../../releases/latest/download/Mein-Tool-Linux-amd64.deb) and install it with `sudo apt install ./Mein-Tool-Linux-amd64.deb`.
-- **Fedora, openSUSE:** download [Mein-Tool-Linux-x86_64.rpm](../../releases/latest/download/Mein-Tool-Linux-x86_64.rpm) and install it with `sudo dnf install ./Mein-Tool-Linux-x86_64.rpm`, on openSUSE with `sudo zypper install --allow-unsigned-rpm ./Mein-Tool-Linux-x86_64.rpm`.
+- **Fedora, openSUSE, Red Hat Enterprise Linux, AlmaLinux and Rocky Linux 9 and newer:** download [Mein-Tool-Linux-x86_64.rpm](../../releases/latest/download/Mein-Tool-Linux-x86_64.rpm) and install it with `sudo dnf install ./Mein-Tool-Linux-x86_64.rpm`, on openSUSE with `sudo zypper install --allow-unsigned-rpm ./Mein-Tool-Linux-x86_64.rpm`.
 - **Other Linux:** extract [Mein-Tool-Linux-x86_64.tar.gz](../../releases/latest/download/Mein-Tool-Linux-x86_64.tar.gz) and start `bin/mein-tool`.
 
 ## How to use it
