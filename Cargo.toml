@@ -8,11 +8,18 @@ license = "MIT"
 repository = "https://github.com/DcBexter/mein-tool"
 
 [dependencies]
-eframe = "0.38.1"
+eframe = { version = "0.38.1", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "glow", "links", "system_fonts", "wayland", "x11"] }
 image = { version = "0.25", default-features = false, features = ["png"] }
 # Aussehen, Einstellungen und Updates, für alle Programme gleich
 rust-bausteine = { git = "https://github.com/DcBexter/rust-bausteine", tag = "v0.4.4", features = ["look", "settings", "update"] }
 serde = { version = "1", features = ["derive"] }
+rfd = "0.18"
+# eframe ohne seine Vorgaben lässt auch die von winit weg: die Titelleiste unter GNOME mit Wayland.
+winit = "0.30"
+
+[target.'cfg(windows)'.dependencies]
+eframe = { version = "0.38.1", default-features = false, features = ["wgpu_no_default_features"] }
+wgpu = { version = "30", default-features = false, features = ["dx12"] }
 
 [target.'cfg(windows)'.build-dependencies]
 winresource = { version = "0.1", default-features = false }
