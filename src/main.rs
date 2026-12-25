@@ -179,7 +179,7 @@ impl eframe::App for App {
         self.screenshot(&ctx);
         egui::Panel::top("menu").show(ui, |ui| {
             look::menu_bar(ui, |ui| {
-                ui.menu_button("Hilfe", |ui| {
+                look::menu_button(ui, "Hilfe", |ui| {
                     if ui.button("Über Mein Tool").clicked() {
                         self.updater.open_about();
                         // mit der Tastatur bleibt das Menü sonst offen
