@@ -214,21 +214,12 @@ fn main() -> eframe::Result {
         .with_icon(icon.clone())
         .with_app_id("mein-tool");
     let shot = shot_path(&args);
-    let mut app: Option<eframe::AppCreator> =
-        Some(Box::new(move |cc| Ok(Box::new(App::new(&cc.egui_ctx, shot, &icon)))));
-    let mut open = |renderer| {
-        let options = eframe::NativeOptions { viewport: viewport.clone(), renderer, ..Default::default() };
-        eframe::run_native(PROGRAM.name, options, Box::new(|cc| app.take().ok_or("nur einmal geöffnet")?(cc)))
-    };
-    let run = open(eframe::Renderer::Glow);
-    // Ohne Grafiktreiber kann Windows nur OpenGL 1.1, aber DirectX 12 in Software.
-    #[cfg(windows)]
-    let run = match run {
-        Err(eframe::Error::OpenGL(_) | eframe::Error::Glutin(_) | eframe::Error::NoGlutinConfigs(..)) => {
-            open(eframe::Renderer::Wgpu)
-        }
-        run => run,
-    };
+    let options = || eframe::NativeOptions { viewport: viewport.clone(), ..Default::default() };
+    let run = rust_bausteine::window::run(
+        PROGRAM.name,
+        options,
+        Box::new(move |cc| Ok(Box::new(App::new(&cc.egui_ctx, shot, &icon)))),
+    );
     if let Err(e) = &run {
         // ohne Konsole bliebe der Fehler sonst unsichtbar
         rfd::MessageDialog::new()
