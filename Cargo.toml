@@ -11,7 +11,7 @@ repository = "https://github.com/DcBexter/mein-tool"
 eframe = { version = "0.38.1", default-features = false }
 image = { version = "0.25", default-features = false, features = ["png"] }
 # Aussehen, Einstellungen und Updates, für alle Programme gleich
-rust-bausteine = { git = "https://github.com/DcBexter/rust-bausteine", tag = "v0.4.10", features = ["look", "settings", "update", "window"] }
+rust-bausteine = { git = "https://github.com/DcBexter/rust-bausteine", tag = "v0.4.12", features = ["look", "settings", "update", "window"] }
 serde = { version = "1", features = ["derive"] }
 rfd = "0.18"
 
