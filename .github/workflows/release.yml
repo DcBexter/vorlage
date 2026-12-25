@@ -40,7 +40,7 @@ jobs:
 
   version:
     needs: platzhalter
-    uses: DcBexter/rust-bausteine/.github/workflows/rust-vorbereiten.yml@13ecd634e42159b1c568ba8ece73ef5cbe7f5f8d # v0.4.4
+    uses: DcBexter/rust-bausteine/.github/workflows/rust-vorbereiten.yml@df19234e72517fc370743f31924ac52605660097 # v0.4.5
     with:
       veroeffentlichen: ${{ inputs.veroeffentlichen }}
 
@@ -51,7 +51,7 @@ jobs:
 
   pakete:
     needs: version
-    uses: DcBexter/rust-bausteine/.github/workflows/rust-pakete.yml@13ecd634e42159b1c568ba8ece73ef5cbe7f5f8d # v0.4.4
+    uses: DcBexter/rust-bausteine/.github/workflows/rust-pakete.yml@df19234e72517fc370743f31924ac52605660097 # v0.4.5
     with:
       name: Mein Tool
       version: ${{ needs.version.outputs.version }}
@@ -64,7 +64,7 @@ jobs:
     needs: [version, test, pakete]
     permissions:
       contents: write
-    uses: DcBexter/rust-bausteine/.github/workflows/rust-release.yml@13ecd634e42159b1c568ba8ece73ef5cbe7f5f8d # v0.4.4
+    uses: DcBexter/rust-bausteine/.github/workflows/rust-release.yml@df19234e72517fc370743f31924ac52605660097 # v0.4.5
     with:
       name: Mein Tool
       tag: ${{ needs.version.outputs.tag }}
@@ -76,6 +76,6 @@ jobs:
       contents: write
       pull-requests: write
       actions: write
-    uses: DcBexter/rust-bausteine/.github/workflows/rust-aufraeumen.yml@13ecd634e42159b1c568ba8ece73ef5cbe7f5f8d # v0.4.4
+    uses: DcBexter/rust-bausteine/.github/workflows/rust-aufraeumen.yml@df19234e72517fc370743f31924ac52605660097 # v0.4.5
     with:
       tag: ${{ needs.version.outputs.tag }}
