@@ -34,7 +34,7 @@ Für Windows und Linux, kostenlos und ohne Anmeldung</p>
 
 ## Herunterladen
 
-- **Windows 10/11:** [Mein-Tool-Setup.exe](../../releases/latest/download/Mein-Tool-Setup.exe) herunterladen, starten und auf **Installieren** klicken. Danach liegt das Programm auf dem Desktop und im Startmenü. Warnt Windows vorher: „Weitere Informationen“ → „Trotzdem ausführen“.
+- **Windows 10/11:** [Mein-Tool-Setup.exe](../../releases/latest/download/Mein-Tool-Setup.exe) herunterladen, starten und auf **Installieren** klicken. Beim ersten Mal fragt das Setup, ob nur für Sie oder für alle Benutzer dieses Computers. Danach liegt das Programm auf dem Desktop und im Startmenü. Warnt Windows vorher: „Weitere Informationen“ → „Trotzdem ausführen“.
 - **Windows ohne Installation:** [Mein-Tool.exe](../../releases/latest/download/Mein-Tool.exe) herunterladen und starten.
 - **Ubuntu ab 22.04, Debian ab 12:** [Mein-Tool-Linux-amd64.deb](../../releases/latest/download/Mein-Tool-Linux-amd64.deb) herunterladen und mit `sudo apt install ./Mein-Tool-Linux-amd64.deb` installieren.
 - **Fedora, openSUSE, Red Hat Enterprise Linux, AlmaLinux und Rocky Linux ab 9:** [Mein-Tool-Linux-x86_64.rpm](../../releases/latest/download/Mein-Tool-Linux-x86_64.rpm) herunterladen und mit `sudo dnf install ./Mein-Tool-Linux-x86_64.rpm` installieren, in openSUSE mit `sudo zypper install --allow-unsigned-rpm ./Mein-Tool-Linux-x86_64.rpm`.
